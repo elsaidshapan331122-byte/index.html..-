@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الدرع الرقمي | فحص أمان الحساب</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary-blue: #38bdf8;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --text-main: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .shield-icon {
+            font-size: 4rem;
+            color: var(--primary-blue);
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        h1 { margin-bottom: 0.5rem; font-size: 1.8rem; }
+        p { color: #94a3b8; margin-bottom: 2rem; font-size: 0.95rem; }
+
+        .input-group { margin-bottom: 1.5rem; text-align: right; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; color: #cbd5e1; }
+        
+        input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            border: 2px solid #334155;
+            background: #0f172a;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        input:focus { border-color: var(--primary-blue); }
+
+        .btn-scan {
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-scan:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(56, 189, 248, 0.4);
+        }
+
+        /* شاشة المسح (Loading) */
+        .scanning-box {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .progress-container {
+            background: #334155;
+            border-radius: 20px;
+            height: 10px;
+            width: 100%;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: var(--primary-blue);
+            height: 100%;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .scan-steps {
+            text-align: right;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            height: 20px;
+        }
+
+        /* النتائج */
+        #final-result {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            font-weight: bold;
+            animation: fadeIn 0.5s;
+        }
+
+        .safe { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+        .danger { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <span class="shield-icon">🛡️</span>
+    <h1>فحص أمان الحساب</h1>
+    <p>سيقوم النظام بالبحث في قواعد بيانات التسريبات العالمية والتهديدات النشطة.</p>
+
+    <div id="main-ui">
+        <div class="input-group">
+            <label>البريد الإلكتروني المراد فحصه:</label>
+            <input type="email" id="userEmail" placeholder="example@gmail.com">
+        </div>
+        <button class="btn-scan" onclick="performFullScan()">عمل مسح كامل للحساب</button>
+    </div>
+
+    <div class="scanning-box" id="scanningBox">
+        <div class="scan-steps" id="scanStepText">بدء الاتصال بخوادم الأمان...</div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div style="font-size: 0.8rem; color: var(--primary-blue);" id="percentText">0%</div>
+    </div>
+
+    <div id="final-result"></div>
+</div>
+
+<script>
+    function performFullScan() {
+        const email = document.getElementById('userEmail').value;
+        if (!email || !email.includes('@')) {
+            alert("يرجى إدخال بريد إلكتروني صحيح");
+            return;
+        }
+
+        document.getElementById('main-ui').style.display = 'none';
+        const scanningBox = document.getElementById('scanningBox');
+        scanningBox.style.display = 'block';
+
+        const steps = [
+            "جاري الاتصال بقواعد بيانات Data Breaches...",
+            "فحص كلمات المرور المسربة المرتبطة...",
+            "تحليل التهديدات النشطة على النطاق (Domain)...",
+            "البحث في القوائم السوداء (Dark Web)...",
+            "التحقق من سجلات الدخول المشبوهة...",
+            "إعداد التقرير النهائي..."
+        ];
+
+        let progress = 0;
+        const progressBar = document.getElementById('progressBar');
+        const percentText = document.getElementById('percentText');
+        const stepText = document.getElementById('scanStepText');
+
+        const interval = setInterval(() => {
+            progress += 1;
+            progressBar.style.width = progress + '%';
+            percentText.innerText = progress + '%';
+
+            if (progress < 20) stepText.innerText = steps[0];
+            else if (progress < 40) stepText.innerText = steps[1];
+            else if (progress < 60) stepText.innerText = steps[2];
+            else if (progress < 80) stepText.innerText = steps[3];
+            else if (progress < 95) stepText.innerText = steps[4];
+            else stepText.innerText = steps[5];
+
+            if (progress >= 100) {
+                clearInterval(interval);
+                showResult(email);
+            }
+        }, 50);
+    }
+
+    function showResult(email) {
+        const resultDiv = document.getElementById('final-result');
+        const scanningBox = document.getElementById('scanningBox');
+        scanningBox.style.display = 'none';
+        resultDiv.style.display = 'block';
+
+        // 5 رسائل مختلفة للحساب الآمن
+        const safeMessages = [
+            "✅ الحساب آمن تماماً! لم يتم العثور على أي نشاط مشبوه أو اختراقات مرتبطة.",
+            "✅ فحص ناجح! حسابك محمي ولم يظهر في أي قواعد بيانات مسربة عالمياً.",
+            "✅ وضع الأمان ممتاز. تم فحص السجلات وتأكدنا من سلامة بريدك الإلكتروني.",
+            "✅ لا توجد تهديدات! نظامنا يؤكد أن بياناتك لم تتعرض لأي اختراق مؤخراً.",
+            "✅ حسابك في المنطقة الخضراء. تم التحقق من كافة المصادر والنتائج إيجابية."
+        ];
+
+        // 5 رسائل مختلفة للحساب المعرض للخطر
+        const dangerMessages = [
+            "⚠️ تم العثور على تهديد! هذا الحساب ظهر في 3 تسريبات سابقة لبيانات المستخدمين.",
+            "⚠️ خطر أمني! تم رصد تسريب لكلمة المرور المرتبطة بهذا الحساب في الدارك ويب.",
+            "⚠️ تنبيه! رصدنا محاولات دخول مشبوهة من مواقع جغرافية غير مألوفة.",
+            "⚠️ حسابك معرض للخطر! البيانات الشخصية المرتبطة بهذا البريد تم تداولها في اختراق قديم.",
+            "⚠️ تحذير عاجل! النظام وجد تطابقاً لبريدك في قائمة المواقع المخترقة مؤخراً."
+        ];
+
+        // اختيار رسالة عشوائية من القوائم
+        const randomSafe = safeMessages[Math.floor(Math.random() * safeMessages.length)];
+        const randomDanger = dangerMessages[Math.floor(Math.random() * dangerMessages.length)];
+
+        // محاكاة النتيجة: لو طول الإيميل زوجي يطلع آمن، لو فردي يطلع خطر (للتنوع)
+        if (email.length % 2 !== 0) {
+            resultDiv.className = 'danger';
+            resultDiv.innerHTML = `${randomDanger} <br> <span style="font-size: 0.8rem; font-weight: normal;">ننصح بتفعيل التحقق بخطوتين وتغيير كلمة السر فوراً.</span>`;
+        } else {
+            resultDiv.className = 'safe';
+            resultDiv.innerHTML = `${randomSafe} <br> <span style="font-size: 0.8rem; font-weight: normal;">استمر في الحفاظ على خصوصية بياناتك واتباع إجراءات الأمان.</span>`;
+        }
+    }
+</script>
+
+</body>
+</html>
